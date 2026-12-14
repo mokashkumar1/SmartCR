@@ -314,7 +314,7 @@ export default function SessionDetailPage() {
           {reportChunks.map((chunk, index) => (
             <div
               key={index}
-              className="export-page bg-white w-[794px] h-[1123px] p-12 box-border relative flex flex-col shadow-none border-0"
+              className="export-page bg-white w-[794px] min-h-[1123px] h-auto p-12 pb-24 box-border relative flex flex-col shadow-none border-0"
             >
               {/* Header */}
               <div className="text-center border-b border-slate-200 pb-6 mb-6">
@@ -379,8 +379,8 @@ export default function SessionDetailPage() {
                       }
                     >
                       <div className="min-w-0 flex-1 pr-2">
-                        <div className="font-bold text-slate-900 text-[15px] mb-1">{s.roll_number}</div>
-                        <div className="text-sm text-slate-600 font-medium pb-0.5">{s.name}</div>
+                        <div className="font-bold text-slate-900 text-[15px] mb-1 break-words">{s.roll_number}</div>
+                        <div className="text-sm text-slate-600 font-medium pb-0.5 break-words">{s.name}</div>
                       </div>
                       {isPresentsMode ? (
                         <CheckCircle size={18} className="text-green-500 shrink-0" />
