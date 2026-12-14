@@ -1,9 +1,30 @@
 import { format } from 'date-fns'
 
-export function buildWhatsAppReport({ classInfo, subjectName, date, absentees, totalStudents, presentCount, crName }) {
+export const REPORT_LIST_MODES = {
+  ABSENTEES: 'absentees',
+  PRESENTS: 'presents',
+}
+
+// Show the shorter group by default: the reader can infer everyone not listed.
+export function getAutoReportListMode({ presentCount = 0, absentCount = 0 }) {
+  return absentCount <= presentCount ? REPORT_LIST_MODES.ABSENTEES : REPORT_LIST_MODES.PRESENTS
+}
+
+export function buildWhatsAppReport({
+  classInfo,
+  subjectName,
+  date,
+  absentees = [],
+  presents = [],
+  totalStudents,
+  presentCount,
+  crName,
+  listMode = REPORT_LIST_MODES.ABSENTEES,
+}) {
   const absentCount = absentees.length
-  const percentage = totalStudents > 0 ? ((presentCount / totalStudents) * 100).toFixed(1) : '0.0'
-  const absentRolls = absentees.map((a) => a.roll_number).join(', ')
+  const presentTotal = presentCount ?? Math.max(0, totalStudents - absentCount)
+  const percentage = totalStudents > 0 ? ((presentTotal / totalStudents) * 100).toFixed(1) : '0.0'
+  const mode = listMode === REPORT_LIST_MODES.PRESENTS ? REPORT_LIST_MODES.PRESENTS : REPORT_LIST_MODES.ABSENTEES
 
   let text = `📋 Attendance Report
 `
@@ -12,20 +33,36 @@ export function buildWhatsAppReport({ classInfo, subjectName, date, absentees, t
   text += `Date: ${format(new Date(date), 'EEEE, d MMMM yyyy')}
 
 `
+  text += `Total: ${totalStudents} students
+`
+  text += `Present: ${presentTotal} (${percentage}%) | Absent: ${absentCount}
 
-  if (absentCount > 0) {
-    text += `❌ Absent (${absentCount} students):
-${absentRolls}
+`
+
+  if (mode === REPORT_LIST_MODES.PRESENTS) {
+    if (presentTotal === 0) {
+      text += `❌ All absent (0/${totalStudents})
+
+`
+    } else {
+      const presentRolls = presents.map((s) => s.roll_number).join(', ')
+      text += `✅ Present (${presentTotal}):
+${presentRolls}
+
+`
+    }
+  } else if (absentCount === 0) {
+    text += `✅ All present (${totalStudents}/${totalStudents})
 
 `
   } else {
-    text += `✅ All ${totalStudents} students present
+    const absentRolls = absentees.map((s) => s.roll_number).join(', ')
+    text += `❌ Absentees (${absentCount}):
+${absentRolls}
 
 `
   }
 
-  text += `✅ Present: ${presentCount}/${totalStudents} students (${percentage}%)
-`
   text += `— CR: ${crName}`
 
   return text
