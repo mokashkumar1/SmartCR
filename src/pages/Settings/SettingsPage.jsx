@@ -4,9 +4,10 @@ import { useStudentsStore } from '../../store/studentsStore'
 import { useAttendanceStore } from '../../store/attendanceStore'
 import { useThemeStore } from '../../store/themeStore'
 import BottomNav from '../../components/layout/BottomNav'
+import PageHeader from '../../components/layout/PageHeader'
 import Button from '../../components/ui/Button'
 import { showToast } from '../../components/ui/Toast'
-import { LogOut, Download, Upload, Trash2, User, Save, Sun, Moon } from 'lucide-react'
+import { LogOut, Download, Upload, Trash2, Save, Sun, Moon, ChevronDown } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 
 export default function SettingsPage() {
@@ -168,132 +169,38 @@ export default function SettingsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-surface-bg pb-24 transition-colors duration-200">
-      <div className="px-5 pt-8 pb-4 sticky top-0 bg-surface-bg z-10 flex justify-between items-center">
-        <h1 className="text-2xl font-bold text-dark">Settings</h1>
-      </div>
-
-      <div className="px-5 py-2 space-y-8">
-        {/* Appearance */}
-        <section>
-          <div className="flex items-center gap-2 mb-4">
-            <Sun size={18} className="text-primary" />
-            <h2 className="text-sm font-bold text-dark-60 uppercase tracking-wider">Appearance</h2>
-          </div>
-          <div className="bg-surface-card border border-border rounded-lg p-4 shadow-card flex justify-between items-center">
-            <div>
-              <p className="text-[15px] font-bold text-dark">Dark Mode</p>
-              <p className="text-xs font-medium text-dark-60 mt-0.5">Toggle app theme</p>
-            </div>
-            <button 
-              onClick={toggleTheme}
-              role="switch"
-              aria-checked={theme === 'dark'}
-              aria-label="Toggle dark mode"
-              className="w-14 h-8 bg-surface-muted rounded-full relative transition-colors duration-300 border border-border"
-            >
-              <div className={`absolute top-1 left-1 w-6 h-6 rounded-full transition-transform duration-300 flex items-center justify-center ${theme === 'dark' ? 'translate-x-6 bg-primary' : 'bg-white shadow-sm'}`}>
-                {theme === 'dark' ? <Moon size={14} className="text-white" /> : <Sun size={14} className="text-primary" />}
+    <div className="app-shell">
+      <PageHeader title="Settings" backTo="/" />
+      <main className="page-wrap py-6">
+        <div className="grid lg:grid-cols-[1.2fr_1fr] gap-6 items-start">
+          <section className="premium-card p-5 sm:p-6" aria-labelledby="profile-title">
+            <h2 id="profile-title" className="text-xl font-semibold">Your class profile</h2>
+            <p className="text-sm text-dark-60 mt-2 mb-6">These details appear on your attendance reports.</p>
+            <form onSubmit={handleSaveProfile} className="space-y-5">
+              <div><label htmlFor="cr-name" className="block text-sm font-medium mb-2">Your name</label><input id="cr-name" value={crName} onChange={event => setCrName(event.target.value)} className="input-premium h-12 px-4" placeholder="Your full name" required disabled={saving} /></div>
+              <div className="grid sm:grid-cols-3 gap-4">
+                <div><label htmlFor="batch" className="block text-sm font-medium mb-2">Batch</label><input id="batch" value={batch} onChange={event => setBatch(event.target.value)} className="input-premium h-12 px-4" placeholder="e.g. 2026" required disabled={saving} /></div>
+                <div><label htmlFor="department" className="block text-sm font-medium mb-2">Department</label><input id="department" value={deptCode} onChange={event => setDeptCode(event.target.value)} className="input-premium h-12 px-4" placeholder="e.g. CS" required disabled={saving} /></div>
+                <div><label htmlFor="section" className="block text-sm font-medium mb-2">Section</label><input id="section" value={section} onChange={event => setSection(event.target.value)} className="input-premium h-12 px-4" placeholder="e.g. A" required disabled={saving} /></div>
               </div>
-            </button>
+              <Button type="submit" disabled={saving} className="gap-2"><Save size={17} />{saving ? 'Saving…' : 'Save profile'}</Button>
+            </form>
+          </section>
+          <div className="space-y-6">
+            <section className="premium-card p-5 sm:p-6"><h2 className="text-xl font-semibold mb-4">Appearance</h2><div className="flex items-center justify-between gap-4"><div><p className="font-medium">Dark mode</p><p className="text-sm text-dark-60 mt-1">Choose what’s comfortable for you.</p></div><button type="button" role="switch" aria-checked={theme === 'dark'} aria-label="Dark mode" onClick={toggleTheme} className="grid place-items-center shrink-0 w-14 h-11 rounded-xl"><span className={`relative block w-12 h-7 rounded-full border border-border ${theme === 'dark' ? 'bg-primary/20' : 'bg-surface-muted'}`}><span className={`absolute top-0.5 left-0.5 w-6 h-6 rounded-full grid place-items-center transition-transform ${theme === 'dark' ? 'translate-x-5 bg-primary text-primary-text' : 'bg-surface-card text-dark shadow-sm'}`}>{theme === 'dark' ? <Moon size={14} /> : <Sun size={14} />}</span></span></button></div></section>
+            <section className="premium-card p-5 sm:p-6"><h2 className="text-xl font-semibold">Backup and restore</h2><p className="text-sm text-dark-60 mt-2 mb-4">Keep a downloadable copy of your class and attendance data.</p><div className="flex flex-wrap gap-3"><Button variant="neutral" onClick={handleExport} disabled={saving} className="gap-2"><Download size={17} />Download backup</Button><input type="file" accept=".json" className="hidden" id="json-upload" aria-label="JSON backup file" onChange={handleFileUpload} /><Button variant="neutral" onClick={() => document.getElementById('json-upload').click()} disabled={saving} className="gap-2"><Upload size={17} />Restore backup</Button></div><p className="text-xs text-dark-60 mt-3">Backup files use JSON format.</p></section>
+            <section className="premium-card p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4"><div><h2 className="text-xl font-semibold">Account</h2><p className="text-sm text-dark-60 mt-1">Sign out on this device.</p></div><Button variant="neutral" onClick={signOut} disabled={saving} className="gap-2"><LogOut size={17} />Sign out</Button></section>
           </div>
-        </section>
-
-        {/* Profile */}
-        <section>
-          <div className="flex items-center gap-2 mb-4">
-            <User size={18} className="text-primary" />
-            <h2 className="text-sm font-bold text-dark-60 uppercase tracking-wider">CR Profile</h2>
+        </div>
+        <details className="premium-card p-5 sm:p-6 mt-6 group">
+          <summary className="min-h-11 flex items-center justify-between gap-4 cursor-pointer text-status-error font-semibold"><span>Manage or delete class data</span><ChevronDown size={20} aria-hidden="true" className="shrink-0 transition-transform group-open:rotate-180" /></summary>
+          <p className="text-sm text-dark-60 mt-3 mb-5">Download a backup before clearing records. Deleted data cannot be recovered from the app.</p>
+          <div className="space-y-5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4"><div><h3 className="font-sans font-semibold">Start a new semester</h3><p className="text-sm text-dark-60 mt-1">Clears subjects and attendance. Keeps students and your profile.</p></div><Button variant="neutral" disabled={saving} onClick={handleStartNewSemester} className="self-start shrink-0 text-status-error border-status-error gap-2"><Trash2 size={17} />Clear semester</Button></div>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-border pt-5"><div><h3 className="font-sans font-semibold">Reset all class data</h3><p className="text-sm text-dark-60 mt-1">Deletes students, subjects, attendance and your class profile.</p></div><Button variant="neutral" disabled={saving} onClick={handleFactoryReset} className="self-start shrink-0 text-status-error border-status-error gap-2"><Trash2 size={17} />Reset all data</Button></div>
           </div>
-          <form onSubmit={handleSaveProfile} className="space-y-3">
-            <label htmlFor="cr-name" className="sr-only">CR name</label>
-            <input
-              id="cr-name"
-              type="text"
-              value={crName}
-              onChange={(e) => setCrName(e.target.value)}
-              placeholder="Your Name"
-              className="w-full h-12 px-4 bg-surface-card border border-border rounded-md text-dark placeholder:text-dark-30 focus:outline-none focus:border-primary focus:shadow-[0_0_0_3px_var(--color-border-focus)] transition-fast shadow-sm"
-            />
-            <div className="grid grid-cols-1 min-[380px]:grid-cols-3 gap-2">
-              <label htmlFor="batch" className="sr-only">Batch</label>
-              <input
-                id="batch"
-                type="text"
-                value={batch}
-                onChange={(e) => setBatch(e.target.value)}
-                placeholder="Batch"
-                className="w-full h-12 px-3 bg-surface-card border border-border rounded-md text-dark placeholder:text-dark-30 focus:outline-none focus:border-primary focus:shadow-[0_0_0_3px_var(--color-border-focus)] transition-fast shadow-sm"
-              />
-              <label htmlFor="department" className="sr-only">Department</label>
-              <input
-                id="department"
-                type="text"
-                value={deptCode}
-                onChange={(e) => setDeptCode(e.target.value)}
-                placeholder="Dept"
-                className="w-full h-12 px-3 bg-surface-card border border-border rounded-md text-dark placeholder:text-dark-30 focus:outline-none focus:border-primary focus:shadow-[0_0_0_3px_var(--color-border-focus)] transition-fast shadow-sm"
-              />
-              <label htmlFor="section" className="sr-only">Section</label>
-              <input
-                id="section"
-                type="text"
-                value={section}
-                onChange={(e) => setSection(e.target.value)}
-                placeholder="Section"
-                className="w-full h-12 px-3 bg-surface-card border border-border rounded-md text-dark placeholder:text-dark-30 focus:outline-none focus:border-primary focus:shadow-[0_0_0_3px_var(--color-border-focus)] transition-fast shadow-sm"
-              />
-            </div>
-            <Button type="submit" variant="primary" className="w-full rounded-md shadow-sm" disabled={saving}>
-              <Save size={16} className="mr-2" /> {saving ? 'Saving...' : 'Save Profile'}
-            </Button>
-          </form>
-        </section>
-
-        {/* Data */}
-        <section>
-          <div className="flex items-center gap-2 mb-4">
-            <Download size={18} className="text-primary" />
-            <h2 className="text-sm font-bold text-dark-60 uppercase tracking-wider">Data</h2>
-          </div>
-          <div className="space-y-3">
-            <Button variant="neutral" className="w-full justify-start rounded-md shadow-sm" onClick={handleExport}>
-              <Download size={16} className="mr-3" /> Export Backup (JSON)
-            </Button>
-
-            <input
-              type="file"
-              accept=".json"
-              className="hidden"
-              id="json-upload"
-              onChange={handleFileUpload}
-            />
-            <Button variant="neutral" className="w-full justify-start rounded-md shadow-sm" onClick={() => document.getElementById('json-upload').click()}>
-              <Upload size={16} className="mr-3" /> Import Backup (JSON)
-            </Button>
-
-            <Button variant="danger" className="w-full justify-start rounded-md shadow-sm" onClick={handleStartNewSemester}>
-              <Trash2 size={16} className="mr-3" /> Start New Semester
-            </Button>
-
-            <Button variant="danger" className="w-full justify-start rounded-md shadow-sm opacity-80" onClick={handleFactoryReset}>
-              <Trash2 size={16} className="mr-3" /> Factory Reset (Wipe All)
-            </Button>
-          </div>
-        </section>
-
-        {/* Auth */}
-        <section>
-          <div className="flex items-center gap-2 mb-4">
-            <LogOut size={18} className="text-status-error" />
-            <h2 className="text-sm font-bold text-dark-60 uppercase tracking-wider">Account</h2>
-          </div>
-          <Button variant="neutral" className="w-full justify-start rounded-md shadow-sm text-status-error hover:text-status-error" onClick={signOut}>
-            <LogOut size={16} className="mr-3" /> Sign Out
-          </Button>
-        </section>
-      </div>
-
+        </details>
+      </main>
       <BottomNav />
     </div>
   )

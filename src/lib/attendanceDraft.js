@@ -5,7 +5,12 @@ export const draftKey = (sessionId) => `${prefix}${sessionId}`
 export function loadDraft(sessionId) {
   try {
     const value = localStorage.getItem(draftKey(sessionId))
-    return value ? JSON.parse(value) : null
+    if (!value) return null
+    const draft = JSON.parse(value)
+    if (!draft || typeof draft !== 'object' || Array.isArray(draft)
+      || !draft.statusMap || typeof draft.statusMap !== 'object' || Array.isArray(draft.statusMap)
+      || Object.values(draft.statusMap).some(status => status !== 'present' && status !== 'absent')) return null
+    return draft
   } catch {
     return null
   }

@@ -37,7 +37,8 @@ export default function SetupPage() {
   ]
 
   return (
-    <div className="min-h-screen bg-surface-bg flex flex-col justify-center px-6">
+    <main className="min-h-[100dvh] bg-surface-bg flex flex-col justify-center px-5 py-10">
+      <div className="w-full max-w-lg mx-auto premium-card p-6 sm:p-8">
       <div className="mb-8">
         <h1 className="text-2xl font-bold text-dark mb-2">Complete Your Profile</h1>
         <p className="text-dark-60 text-sm">This info will appear on attendance reports.</p>
@@ -48,15 +49,16 @@ export default function SetupPage() {
           const Icon = f.icon
           return (
             <div key={f.label}>
-              <label className="block text-sm font-semibold text-dark-60 mb-1.5">{f.label}</label>
+              <label htmlFor={`setup-${f.label.replaceAll(' ', '-').toLowerCase()}`} className="block text-sm font-semibold text-dark-60 mb-1.5">{f.label}</label>
               <div className="relative">
                 <Icon size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-dark-60" />
                 <input
                   type="text"
+                  id={`setup-${f.label.replaceAll(' ', '-').toLowerCase()}`}
                   value={f.value}
                   onChange={(e) => f.setter(e.target.value)}
                   placeholder={f.placeholder}
-                  className="w-full h-12 pl-10 pr-4 bg-surface-card border border-border rounded-md text-dark placeholder:text-dark-30 focus:outline-none focus:border-primary focus:shadow-[0_0_0_3px_var(--color-border-focus)] transition-fast shadow-sm uppercase"
+                  className="input-premium h-12 pl-10 pr-4"
                   required
                 />
               </div>
@@ -68,6 +70,7 @@ export default function SetupPage() {
           {loading ? 'Saving...' : 'Save Profile'}
         </Button>
       </form>
-    </div>
+      </div>
+    </main>
   )
 }

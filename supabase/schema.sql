@@ -60,31 +60,68 @@ alter table attendance_records enable row level security;
 -- Profiles policies
 create policy "Users own their profile"
   on profiles for all
-  using (id = auth.uid());
+  to authenticated
+  using (id = (select auth.uid()))
+  with check (id = (select auth.uid()));
 
 -- Students policies
 create policy "Users own their students"
   on students for all
-  using (user_id = auth.uid());
+  to authenticated
+  using (user_id = (select auth.uid()))
+  with check (user_id = (select auth.uid()));
 
 -- Subjects policies
 create policy "Users own their subjects"
   on subjects for all
-  using (user_id = auth.uid());
+  to authenticated
+  using (user_id = (select auth.uid()))
+  with check (user_id = (select auth.uid()));
 
 -- Sessions policies
 create policy "Users own their sessions"
   on sessions for all
-  using (user_id = auth.uid());
+  to authenticated
+  using (user_id = (select auth.uid()))
+  with check (
+    user_id = (select auth.uid())
+    and exists (
+      select 1 from public.subjects
+      where subjects.id = subject_id
+        and subjects.user_id = (select auth.uid())
+    )
+  );
 
 -- Attendance records policies
 create policy "Users own their attendance records"
   on attendance_records for all
+  to authenticated
   using (
-    session_id in (
-      select id from sessions where user_id = auth.uid()
+    exists (
+      select 1 from public.sessions
+      where sessions.id = session_id
+        and sessions.user_id = (select auth.uid())
+    )
+  )
+  with check (
+    exists (
+      select 1 from public.sessions
+      where sessions.id = session_id
+        and sessions.user_id = (select auth.uid())
+    )
+    and exists (
+      select 1 from public.students
+      where students.id = student_id
+        and students.user_id = (select auth.uid())
     )
   );
+
+create index students_user_id_idx on public.students (user_id);
+create index subjects_user_id_idx on public.subjects (user_id);
+create index sessions_user_id_idx on public.sessions (user_id);
+create index sessions_subject_id_idx on public.sessions (subject_id);
+create index attendance_records_session_id_idx on public.attendance_records (session_id);
+create index attendance_records_student_id_idx on public.attendance_records (student_id);
 
 -- Atomically save an absence-only attendance session.
 create or replace function public.complete_attendance_session(
@@ -99,9 +136,20 @@ as $$
 begin
   if not exists (
     select 1 from public.sessions
-    where id = p_session_id and user_id = auth.uid()
+    where id = p_session_id and user_id = (select auth.uid())
   ) then
     raise exception 'Session not found or access denied';
+  end if;
+
+  if exists (
+    select 1
+    from unnest(coalesce(p_absent_student_ids, array[]::uuid[])) as requested(student_id)
+    left join public.students
+      on students.id = requested.student_id
+     and students.user_id = (select auth.uid())
+    where students.id is null
+  ) then
+    raise exception 'One or more students do not belong to the signed-in user';
   end if;
 
   delete from public.attendance_records where session_id = p_session_id;
@@ -112,19 +160,25 @@ begin
 
   update public.sessions
   set completed = true, completed_at = now()
-  where id = p_session_id and user_id = auth.uid();
+  where id = p_session_id and user_id = (select auth.uid());
 end;
 $$;
 
 -- Function to handle new user signup
 create or replace function public.handle_new_user()
-returns trigger as $$
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
 begin
   insert into public.profiles (id, cr_name, batch, dept_code, section)
   values (new.id, '', '', '', '');
   return new;
 end;
-$$ language plpgsql security definer;
+$$;
+
+revoke all on function public.handle_new_user() from public, anon, authenticated;
 
 -- Trigger (optional, if you want auto-insert; we handle in app)
 -- create trigger on_auth_user_created
@@ -151,11 +205,10 @@ using (true);
 create policy "Allow keep-alive insert"
 on public.keep_alive for insert
 to anon
-with check (true);
+with check (id = 1);
 
 create policy "Allow keep-alive update"
 on public.keep_alive for update
 to anon
-using (true)
-with check (true);
-
+using (id = 1)
+with check (id = 1);

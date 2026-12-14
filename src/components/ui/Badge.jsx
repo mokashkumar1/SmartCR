@@ -8,7 +8,7 @@ export default function Badge({ children, variant = 'default', className = '' })
   }
 
   return (
-    <span className={`inline-flex items-center px-3 py-[3px] rounded-full text-xs font-semibold tracking-[0.02em] ${variants[variant] || variants.default} ${className}`}>
+    <span className={`inline-flex shrink-0 items-center px-3 py-[3px] rounded-full text-xs font-semibold tracking-[0.02em] ${variants[variant] || variants.default} ${className}`}>
       {children}
     </span>
   )

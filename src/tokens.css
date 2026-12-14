@@ -1,26 +1,38 @@
 :root {
   /* COLOR TOKENS (Light) */
-  --color-primary:        #FF3B3F;
-  --color-primary-hover:  #FF565A;
+  --color-primary-rgb: 198 32 48;
+  --color-primary: rgb(var(--color-primary-rgb));
+  --color-primary-hover-rgb: 173 25 40;
+  --color-primary-hover: rgb(var(--color-primary-hover-rgb));
   --color-primary-light:  #FDE8E8;
   --color-primary-text:   #FFFFFF;
 
-  --color-dark:           #121212;
+  --color-dark-rgb: 18 18 18;
+  --color-dark: rgb(var(--color-dark-rgb));
   --color-dark-60:        rgba(18,18,18,0.60);
   --color-dark-30:        rgba(18,18,18,0.30);
 
-  --color-surface-bg:     #F6F7F9;
-  --color-surface-card:   #FFFFFF;
-  --color-surface-muted:  #F0F0F0;
-  --color-border:         #E8E8E8;
+  --color-surface-bg-rgb: 246 247 249;
+  --color-surface-bg: rgb(var(--color-surface-bg-rgb));
+  --color-surface-card-rgb: 255 255 255;
+  --color-surface-card: rgb(var(--color-surface-card-rgb));
+  --color-surface-muted-rgb: 240 240 240;
+  --color-surface-muted: rgb(var(--color-surface-muted-rgb));
+  --color-border-rgb: 232 232 232;
+  --color-border: rgb(var(--color-border-rgb));
   --color-border-focus:   rgba(227,51,45,0.35);
 
-  --color-success:        #1FA247;
+  --color-success-rgb: 22 123 53;
+  --color-success: rgb(var(--color-success-rgb));
   --color-success-light:  #E8F5EC;
-  --color-warning:        #FEA100;
+  --color-warning-rgb: 146 86 0;
+  --color-warning: rgb(var(--color-warning-rgb));
   --color-warning-light:  #FFF3E0;
-  --color-error:          #E3332D;
+  --color-error-rgb: 199 42 37;
+  --color-error: rgb(var(--color-error-rgb));
   --color-error-light:    #FDE8E8;
+  --color-success-text:   #FFFFFF;
+  --color-error-text:     #FFFFFF;
 
   /* SPACING TOKENS (8px base grid) */
   --space-1:   4px;
@@ -46,19 +58,20 @@
   --shadow-none:   none;
 
   /* TYPOGRAPHY TOKENS */
-  --font-family: 'Inter', -apple-system, sans-serif;
+  --font-family: 'Geist Variable', system-ui, sans-serif;
+  --font-heading: 'Bricolage Grotesque Variable', 'Geist Variable', system-ui, sans-serif;
   --font-400: 400;
   --font-500: 500;
   --font-600: 600;
   --font-700: 700;
 
-  --text-xs:   11px;
+  --text-xs:   12px;
   --text-xs-line: 1.4;
-  --text-sm:   12px;
+  --text-sm:   14px;
   --text-sm-line: 1.5;
-  --text-base: 13px;
+  --text-base: 16px;
   --text-base-line: 1.6;
-  --text-md:   14px;
+  --text-md:   15px;
   --text-md-line: 1.5;
   --text-lg:   16px;
   --text-lg-line: 1.4;
@@ -75,27 +88,39 @@
 
 .dark {
   /* COLOR TOKENS (Dark Mode Equivalents) */
-  --color-primary:        #FF3B3F;
-  --color-primary-hover:  #FF565A;
+  --color-primary-rgb: 255 98 107;
+  --color-primary: rgb(var(--color-primary-rgb));
+  --color-primary-hover-rgb: 255 123 131;
+  --color-primary-hover: rgb(var(--color-primary-hover-rgb));
   --color-primary-light:  rgba(227, 51, 45, 0.15);
-  --color-primary-text:   #FFFFFF;
+  --color-primary-text:   #18080A;
 
-  --color-dark:           #F5F5F7;
+  --color-dark-rgb: 245 245 247;
+  --color-dark: rgb(var(--color-dark-rgb));
   --color-dark-60:        rgba(245, 245, 247, 0.60);
   --color-dark-30:        rgba(245, 245, 247, 0.30);
 
-  --color-surface-bg:     #090B0F;
-  --color-surface-card:   #11151B;
-  --color-surface-muted:  #191E26;
-  --color-border:         #252B34;
+  --color-surface-bg-rgb: 9 11 15;
+  --color-surface-bg: rgb(var(--color-surface-bg-rgb));
+  --color-surface-card-rgb: 17 21 27;
+  --color-surface-card: rgb(var(--color-surface-card-rgb));
+  --color-surface-muted-rgb: 25 30 38;
+  --color-surface-muted: rgb(var(--color-surface-muted-rgb));
+  --color-border-rgb: 37 43 52;
+  --color-border: rgb(var(--color-border-rgb));
   --color-border-focus:   rgba(227,51,45,0.50);
 
-  --color-success:        #2EBA5A;
+  --color-success-rgb: 60 201 107;
+  --color-success: rgb(var(--color-success-rgb));
   --color-success-light:  rgba(31, 162, 71, 0.15);
-  --color-warning:        #FFB732;
+  --color-warning-rgb: 255 183 50;
+  --color-warning: rgb(var(--color-warning-rgb));
   --color-warning-light:  rgba(254, 161, 0, 0.15);
-  --color-error:          #ED4C47;
+  --color-error-rgb: 255 119 115;
+  --color-error: rgb(var(--color-error-rgb));
   --color-error-light:    rgba(227, 51, 45, 0.15);
+  --color-success-text:   #07150B;
+  --color-error-text:     #18080A;
 
   /* SHADOW TOKENS (Dark Mode adjustments) */
   --shadow-card:   0 16px 42px rgba(0,0,0,0.34);

@@ -1,67 +1,79 @@
-# SmartCR - Smart Attendance Management System 🎓
+# SmartCR
 
-![SmartCR Banner](https://via.placeholder.com/1200x400/0B1120/818CF8?text=SmartCR+-+Attendance+Management+System)
+SmartCR is an attendance workflow for class representatives. It keeps student and subject lists, records attendance with an absence-first flow, calculates subject attendance, identifies students below the configured 75% threshold, and exports summaries.
 
-**SmartCR** is a modern, full-stack Attendance Management application designed specifically for Class Representatives (CRs) and educators. Built with React, Tailwind CSS, and Supabase, it streamlines the tedious process of taking attendance, managing student records, and generating professional reports.
+[Live application](https://smartcr.vercel.app/) · [Portfolio](https://mokashkumar.vercel.app/)
 
-## ✨ Features
+## What it does
 
-- **Robust Authentication:** Secure login, signup, and password recovery powered by Supabase Auth.
-- **Smart Data Extraction:** Easily import student lists via CSV or copy-pasted text. Features a custom Regex-based parsing engine that flawlessly extracts Roll Numbers and Names even from messy, unformatted text.
-- **AI OCR Integration Support:** Copy an optimized AI prompt directly from the app to use with ChatGPT/Gemini to extract student lists from photos of handwritten attendance sheets.
-- **Advanced Export System:** Generates pixel-perfect, A4-paginated reports. Export attendance summaries as **PDFs, PNG Images, CSVs, or WhatsApp-ready text** using off-screen DOM rendering (`html2canvas` & `jsPDF`).
-- **Low Attendance Dashboard:** Automatically cross-references all subjects and calculates global attendance percentages to immediately flag students falling below the 75% threshold.
-- **Full Data Portability:** Secure, client-side JSON Backup and Restore functionality to keep your data safe across semesters.
-- **Design System & Dark Mode:** A sleek, unified custom design system utilizing semantic CSS variables, offering a flawless toggle between Light and Dark modes.
+- Supabase email authentication and per-user data ownership
+- Student list import from CSV or pasted text
+- Subject and session management
+- Absence-first attendance recording
+- Subject history and low-attendance views
+- PDF, image, CSV, text, and JSON export/backup flows
+- Responsive installable web application with light and dark themes
 
-## 🛠️ Tech Stack
+## Stack
 
-- **Frontend Framework:** React 18 (Vite)
-- **Styling:** Tailwind CSS + Custom CSS Design Tokens
-- **State Management:** Zustand (Modular stores for Auth, Students, and Attendance)
-- **Backend & Database:** Supabase (PostgreSQL)
-- **Icons:** Lucide React
-- **PDF & Image Generation:** html2canvas, jsPDF
+- React 18 and Vite
+- Zustand
+- Tailwind CSS
+- Supabase Auth and PostgreSQL
+- Vitest
 
-## 🚀 Local Development Setup
+## Architecture
 
-### Prerequisites
-- Node.js (v18+)
-- npm or yarn
-- A Supabase Project
+The React pages call focused Zustand stores for authentication, students, and attendance. Shared deterministic behavior lives in `src/lib`, including attendance calculations and student-list parsing. The browser uses the public Supabase client key; authorization is enforced in PostgreSQL with row-level security.
 
-### Installation
+`supabase/schema.sql` contains the full reference schema. Incremental database changes live in `supabase/migrations/`.
 
-1. **Clone the repository:**
-   ```bash
-   git clone https://github.com/mokashkumar1/attendy.git
-   cd attendy
-   ```
+## Local setup
 
-2. **Install dependencies:**
-   ```bash
-   npm install
-   ```
+Requirements: Node.js 20.19+ (or 22.12+) and a Supabase project.
 
-3. **Set up Environment Variables:**
-   Create a `.env` file in the root directory and add your Supabase credentials:
-   ```env
-   VITE_SUPABASE_URL=your_supabase_project_url
-   VITE_SUPABASE_ANON_KEY=your_supabase_anon_key
-   ```
-   *(Note: `.env` is included in `.gitignore` and will never be pushed to your repository).*
+```bash
+git clone https://github.com/mokashkumar1/SmartCR.git
+cd SmartCR
+npm ci
+```
 
-4. **Start the development server:**
-   ```bash
-   npm run dev
-   ```
+Create `.env.local`:
 
-## 🏗️ Architecture & Best Practices
+```env
+VITE_SUPABASE_URL=https://your-project.supabase.co
+VITE_SUPABASE_ANON_KEY=your_publishable_or_anon_key
+```
 
-- **Separation of Concerns:** Business logic is decoupled from UI components using Zustand stores (`authStore.js`, `studentsStore.js`, `attendanceStore.js`).
-- **Design System Implementation:** Avoids chaotic utility-class sprawl by using a central `tokens.css` file mapped directly to the `tailwind.config.cjs`.
-- **Heuristic Parsing:** Replaced fragile split-by-comma CSV logic with a robust RegEx engine that detects alphanumeric Roll Number signatures, ensuring a crash-free user experience during bulk imports.
-- **Stable DOM Rendering:** The PDF/Image export engine renders on an isolated, off-screen A4 CSS grid and waits for `document.fonts.ready` and `requestAnimationFrame()` to guarantee zero text-clipping.
+Apply `supabase/schema.sql` to a new project, or apply the migrations in order to an existing project. Then run:
 
----
-*Developed by [Your Name] - [Portfolio/LinkedIn Link]*
+```bash
+npm run dev
+```
+
+## Quality checks
+
+```bash
+npm test
+npm run build
+npm audit
+```
+
+The tests protect attendance percentages, threshold behavior, multi-student calculations, roll-number parsing, duplicate handling, and empty-name fallback behavior.
+
+## Security model
+
+- All user-owned tables have RLS enabled and policies restricted to authenticated users.
+- Session writes verify that the subject belongs to the signed-in user.
+- Attendance writes verify ownership of both the session and referenced student.
+- The session-completion database function runs as the caller (`security invoker`).
+- Environment files and service-role credentials must never be committed or used in the browser.
+
+RLS reduces cross-account access risk, but it is not a security certification. Database migrations should be reviewed and tested in a staging Supabase project before production use.
+
+## Known limitations
+
+- The import parser is heuristic and users should review imported names and roll numbers.
+- Exported reports are rendered in the browser and may vary slightly by device or browser.
+- The repository does not yet include end-to-end browser tests or automated database-policy tests.
+- The `keep_alive` table is intentionally public to a single row for the scheduled free-tier ping; it must not store user data.

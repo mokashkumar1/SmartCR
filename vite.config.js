@@ -8,12 +8,16 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       workbox: {
+        globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
         skipWaiting: true,
         clientsClaim: true,
         cleanupOutdatedCaches: true,
       },
       includeAssets: ['favicon-32.png', 'pwa-192.png', 'pwa-512.png'],
       manifest: {
+        id: '/',
+        start_url: '/',
+        scope: '/',
         name: 'Smart CR',
         short_name: 'Smart CR',
         description: 'Smart CR Attendance Management App for Class Representatives',

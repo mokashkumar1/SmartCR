@@ -50,11 +50,12 @@ export default function StudentsPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search by roll or name..."
+            aria-label="Search students by roll number or name"
             className="input-premium h-12 pl-11 pr-4"
           />
         </div>
 
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button variant="primary" className="flex-1 rounded-xl" onClick={() => setShowAdd(true)}>
             <Plus size={16} className="mr-2" /> Add Student
           </Button>
@@ -67,32 +68,32 @@ export default function StudentsPage() {
       <div className="page-wrap mt-1 space-y-3">
         <div className="flex justify-between items-center mb-4"><span className="text-sm text-dark-60">Total Students</span><span className="text-sm font-bold text-dark">{filtered.length}</span></div>
         {filtered.length === 0 ? (
-          <EmptyState title="No students found" subtitle={search ? 'Try a different search.' : 'Add your first student to get started.'} />
+          <EmptyState title={search ? 'No matching students' : 'Your class starts with its students'} subtitle={search ? 'Try a different name or roll number.' : 'Upload a CSV or paste your roll list. You can review the names before importing.'} actionLabel={search ? 'Clear search' : 'Import your class list'} onAction={search ? () => setSearch('') : () => setShowBulk(true)} />
         ) : (
           filtered.map((student) => (
             <div
               key={student.id}
-              className="flex items-center justify-between p-4 premium-card border-l-[3px] border-l-primary"
+              className="flex items-center justify-between gap-3 p-4 premium-card border-l-[3px] border-l-primary"
             >
-              <div className="flex items-center gap-3">
-                <div className="w-11 h-11 rounded-full bg-surface-muted border border-border flex items-center justify-center text-primary"><UserRound size={20}/></div>
-                <div>
-                <div className="font-bold text-dark">{student.roll_number}</div>
-                <div className="text-sm font-medium text-dark-60 mt-0.5">{student.name}</div>
+              <div className="flex items-center gap-3 min-w-0 flex-1">
+                <div className="hidden sm:flex shrink-0 w-11 h-11 rounded-full bg-surface-muted border border-border items-center justify-center text-primary"><UserRound size={20}/></div>
+                <div className="min-w-0">
+                <div className="font-bold text-dark break-words">{student.roll_number}</div>
+                <div className="text-sm font-medium text-dark-60 mt-0.5 break-words">{student.name}</div>
                 </div>
               </div>
-              <div className="flex items-center gap-1">
+              <div className="flex items-center gap-1 shrink-0">
                 <button
                   onClick={() => setEditing(student)}
                   aria-label={`Edit ${student.roll_number} ${student.name}`}
-                  className="h-11 w-11 p-0 rounded-lg text-dark-60 hover:text-primary hover:bg-surface-muted transition-fast"
+                  className="grid place-items-center h-11 w-11 p-0 rounded-lg text-dark-60 hover:text-primary hover:bg-surface-muted transition-fast"
                 >
                   <Pencil size={16} />
                 </button>
                 <button
                   onClick={() => handleDelete(student.id)}
                   aria-label={`Delete ${student.roll_number} ${student.name}`}
-                  className="h-11 w-11 p-0 rounded-lg text-dark-60 hover:text-status-error hover:bg-surface-muted transition-fast"
+                  className="grid place-items-center h-11 w-11 p-0 rounded-lg text-dark-60 hover:text-status-error hover:bg-surface-muted transition-fast"
                 >
                   <Trash2 size={16} />
                 </button>

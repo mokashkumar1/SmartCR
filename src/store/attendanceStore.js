@@ -75,10 +75,13 @@ export const useAttendanceStore = create((set, get) => ({
     }
   },
 
-  fetchRecords: async (sessionId = null) => {
+  fetchRecords: async (sessionId = null, strict = false) => {
     try {
-      const { data: { user } } = await supabase.auth.getUser()
-      if (!user) return
+      const { data: { user }, error: authError } = await supabase.auth.getUser()
+      if (!user) {
+        if (strict) throw authError || new Error('Your session has expired. Sign in again to load attendance.')
+        return
+      }
       const sessionIds = sessionId ? [sessionId] : get().sessions.map((s) => s.id)
       if (sessionIds.length === 0) return
       const { data, error } = await supabase
@@ -98,6 +101,7 @@ export const useAttendanceStore = create((set, get) => ({
       }
     } catch (e) {
       console.error('Fetch records error', e)
+      if (strict) throw e
     }
   },
 

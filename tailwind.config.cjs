@@ -6,31 +6,31 @@ module.exports = {
     extend: {
       colors: {
         primary: {
-          DEFAULT: 'var(--color-primary)',
-          hover: 'var(--color-primary-hover)',
+          DEFAULT: 'rgb(var(--color-primary-rgb) / <alpha-value>)',
+          hover: 'rgb(var(--color-primary-hover-rgb) / <alpha-value>)',
           light: 'var(--color-primary-light)',
           text: 'var(--color-primary-text)',
         },
         dark: {
-          DEFAULT: 'var(--color-dark)',
+          DEFAULT: 'rgb(var(--color-dark-rgb) / <alpha-value>)',
           60: 'var(--color-dark-60)',
           30: 'var(--color-dark-30)',
         },
         surface: {
-          bg: 'var(--color-surface-bg)',
-          card: 'var(--color-surface-card)',
-          muted: 'var(--color-surface-muted)',
+          bg: 'rgb(var(--color-surface-bg-rgb) / <alpha-value>)',
+          card: 'rgb(var(--color-surface-card-rgb) / <alpha-value>)',
+          muted: 'rgb(var(--color-surface-muted-rgb) / <alpha-value>)',
         },
         border: {
-          DEFAULT: 'var(--color-border)',
+          DEFAULT: 'rgb(var(--color-border-rgb) / <alpha-value>)',
           focus: 'var(--color-border-focus)',
         },
         status: {
-          success: 'var(--color-success)',
+          success: 'rgb(var(--color-success-rgb) / <alpha-value>)',
           'success-light': 'var(--color-success-light)',
-          warning: 'var(--color-warning)',
+          warning: 'rgb(var(--color-warning-rgb) / <alpha-value>)',
           'warning-light': 'var(--color-warning-light)',
-          error: 'var(--color-error)',
+          error: 'rgb(var(--color-error-rgb) / <alpha-value>)',
           'error-light': 'var(--color-error-light)',
         },
       },
@@ -58,7 +58,8 @@ module.exports = {
         none: 'var(--shadow-none)',
       },
       fontFamily: {
-        sans: ['Inter', 'system-ui', 'sans-serif'],
+        sans: ['Geist Variable', 'system-ui', 'sans-serif'],
+        heading: ['Bricolage Grotesque Variable', 'Geist Variable', 'system-ui', 'sans-serif'],
       },
       fontSize: {
         xs: ['var(--text-xs)', { lineHeight: 'var(--text-xs-line)' }],
